@@ -1,0 +1,229 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  
+  // Use a mid-tier model as the default instead of a frontier model
+  // This is the foundation of cost-effective harnessing
+  "model": "opencode-go/qwen3.7-plus",
+  
+  // Configure the default agent for primary sessions
+  "default_agent": "build",
+  
+  // Enable automatic compaction to prevent context window exhaustion
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 20000
+    },
+    "buffer": "20%"
+  },
+  
+  // Set tool output limits to prevent unbounded outputs
+  "tool_output": {
+    "max_lines": 1000,
+    "max_bytes": 50000
+  },
+  
+  // Global permissions that apply to all agents
+  // Ask before shell commands or external-directory access and block environment files
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    }
+  ],
+  
+  // Custom commands for automated workflows
+  "commands": {
+    "plan": {
+      "description": "Use the planner agent to analyze a feature",
+      "template": "Use the planner agent to create a detailed implementation plan for: {args}"
+    },
+    "review": {
+      "description": "Use the reviewer agent to review current changes",
+      "template": "Use the reviewer agent to review the current changes and identify issues"
+    },
+    "explore": {
+      "description": "Use the explorer agent to document the codebase",
+      "template": "Use the explorer agent to explore and document: {args}"
+    }
+  },
+  
+  // Define specialized agents that form the harness
+  "agents": {
+    // Planner agent uses a mid-tier model for analysis and planning
+    // It cannot make changes, only read and analyze
+    "planner": {
+      "description": "Plans implementations without making changes",
+      "mode": "subagent",
+      "model": "opencode-go/qwen3.7-plus",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    },
+    
+    // Reviewer agent uses a mid-tier model focused on code review
+    // It can read and analyze but not make changes
+    "reviewer": {
+      "description": "Reviews code for correctness and security",
+      "mode": "subagent",
+      "model": "opencode-go/qwen3.7-plus",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    },
+    
+    // Explorer agent uses a cheaper model for exploration tasks
+    // Restricted to read-only operations to keep costs minimal
+    "explorer": {
+      "description": "Explores codebase and documents findings",
+      "mode": "subagent",
+      "model": "opencode-go/qwen3.7-plus",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    }
+  }
+}
